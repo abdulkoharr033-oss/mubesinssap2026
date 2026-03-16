@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eksplorasi Interaktif: Notulensi INSSAP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    animation: {
+                        blob: "blob 7s infinite",
+                        'fade-in-up': "fadeInUp 0.5s ease-out forwards",
+                    },
+                    keyframes: {
+                        blob: {
+                            "0%": { transform: "translate(0px, 0px) scale(1)" },
+                            "33%": { transform: "translate(30px, -50px) scale(1.1)" },
+                            "66%": { transform: "translate(-20px, 20px) scale(0.9)" },
+                            "100%": { transform: "translate(0px, 0px) scale(1)" }
+                        },
+                        fadeInUp: {
+                            "0%": { opacity: 0, transform: "translateY(20px)" },
+                            "100%": { opacity: 1, transform: "translateY(0)" }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc; /* slate-50 */
+            color: #0f172a; /* slate-900 */
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .timeline-container::before {
+            content: '';
+            position: absolute;
+            left: 11px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #10b981, #34d399, transparent);
+        }
+        
+        .timeline-dot {
+            box-shadow: 0 0 0 4px #f8fafc, 0 0 12px rgba(16, 185, 129, 0.5);
+        }
+
+        .hover-lift {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .hover-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.1);
+        }
+
+        .accordion-content {
+            transition: max-height 0.4s ease-in-out, opacity 0.3s ease-in-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .accordion-content.open {
+            max-height: 500px; /* Arbitrary large enough height */
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+    <!-- Hero Section -->
+    <header class="relative bg-slate-900 text-white overflow-hidden py-16 sm:py-24 px-6">
+        <!-- Animated Background Orbs -->
+        <div class="absolute top-0 left-10 w-72 h-72 bg-emerald-500 rounded-full mix-blend-screen filter blur-[80px] opacity-30 animate-blob"></div>
+        <div class="absolute top-0 right-10 w-72 h-72 bg-teal-500 rounded-full mix-blend-screen filter blur-[80px] opacity-30 animate-blob" style="animation-delay: 2s"></div>
+        <div class="absolute -bottom-8 left-1/2 w-72 h-72 bg-cyan-500 rounded-full mix-blend-screen filter blur-[80px] opacity-30 animate-blob" style="animation-delay: 4s"></div>
+        
+        <div class="max-w-5xl mx-auto relative z-10 text-center flex flex-col items-center">
+            <span class="px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-bold tracking-widest uppercase mb-6 shadow-inner">
+                Notulensi Rapat Interaktif
+            </span>
+            <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-slate-400">
+                Silaturahmi & Evaluasi INSSAP
+            </h1>
+            <p class="text-slate-300 max-w-2xl text-lg sm:text-xl leading-relaxed">
+                Ikatan Silaturahmi Santri Antar Pesantren: Menyatukan visi, mengevaluasi program, dan membangun regenerasi masa depan.
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 relative -mt-8">
+        
+        <!-- Floating Navigation -->
+        <div class="glass-nav rounded-2xl shadow-lg p-2 mb-12 sticky top-4 z-50 flex flex-wrap gap-2 justify-center sm:justify-start">
+            <button onclick="switchTab('pondasi')" id="btn-pondasi" class="nav-btn bg-slate-800 text-white shadow-md px-6 py-3 rounded-xl text-sm font-semibold transition-all duration-300 flex items-center gap-2">
+                <span class="text-lg">🏛️</span> Pondasi & Sejarah
+            </button>
+            <button onclick="switchTab('nasihat')" id="btn-nasihat" class="nav-btn text-slate-500 hover:bg-slate-100 px-6 py-3 rounded-xl text-sm font-semibold transition-all duration-300 flex items-center gap-2">
+                <span class="text-lg">📜</span> Arahan Demisioner
+            </button>
+            <button onclick="switchTab('resolusi')" id="btn-resolusi" class="nav-btn text-slate-500 hover:bg-slate-100 px-6 py-3 rounded-xl text-sm font-semibold transition-all duration-300 flex items-center gap-2">
+                <span class="text-lg">💡</span> Resolusi Program
+            </button>
+        </div>
+
+        <!-- TAB 1: PONDASI -->
+        <section id="tab-pondasi" class="space-y-16 animate-fade-in-up">
+            
+            <!-- Grid Filosofi -->
+            <div>
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold tracking-tight text-slate-900">Filosofi Utama</h2>
+                    <p class="text-slate-500 mt-2 text-lg">Tujuan fundamental berdirinya INSSAP berdasarkan arahan Pak Nurhidayat.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="hover-lift bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 flex flex-col h-full relative overflow-hidden group">
+                        <div class="absolute -right-6 -top-6 w-24 h-24 bg-emerald-50 rounded-full group-hover:scale-150 transition-transform duration-500 z-0"></div>
+                        <div class="relative z-10">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-100 to-teal-50 border border-emerald-100 flex items-center justify-center text-2xl mb-6 shadow-sm">
+                                🔗
+                            </div>
+                            <h3 class="font-bold text-xl mb-3 text-slate-800">Menyatukan Santri</h3>
+                            <p class="text-slate-600 leading-relaxed">Tujuan utama adalah menyatukan antar santri supaya saling kenal dan bersilaturahmi. Esensi silaturahmi lebih penting dari sekadar berjalannya program.</p>
+                        </div>
+                    </div>
+
+                    <div class="hover-lift bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 flex flex-col h-full relative overflow-hidden group">
+                        <div class="absolute -right-6 -top-6 w-24 h-24 bg-blue-50 rounded-full group-hover:scale-150 transition-transform duration-500 z-0"></div>
+                        <div class="relative z-10">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-100 to-cyan-50 border border-blue-100 flex items-center justify-center text-2xl mb-6 shadow-sm">
+                                🛠️
+                            </div>
+                            <h3 class="font-bold text-xl mb-3 text-slate-800">Fasilitas Bersama</h3>
+                            <p class="text-slate-600 leading-relaxed">Berdiri untuk memudahkan kebutuhan umum santri, seperti kebutuhan operasional cetak atau infokus yang bisa digunakan lintas pesantren.</p>
+                        </div>
+                    </div>
+
+                    <div class="hover-lift bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 flex flex-col h-full relative overflow-hidden group">
+                        <div class="absolute -right-6 -top-6 w-24 h-24 bg-amber-50 rounded-full group-hover:scale-150 transition-transform duration-500 z-0"></div>
+                        <div class="relative z-10">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-100 to-orange-50 border border-amber-100 flex items-center justify-center text-2xl mb-6 shadow-sm">
+                                🛡️
+                            </div>
+                            <h3 class="font-bold text-xl mb-3 text-slate-800">Kolektif & Independen</h3>
+                            <p class="text-slate-600 leading-relaxed">INSSAP adalah milik bersama. Sempat menolak bantuan luar untuk menjaga independensi dan menghindari fitnah politik masa lalu (belajar dari FOSTAS).</p>
+                        </div>
+                    </div>
+
+                    <div class="hover-lift bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 flex flex-col h-full relative overflow-hidden group">
+                        <div class="absolute -right-6 -top-6 w-24 h-24 bg-rose-50 rounded-full group-hover:scale-150 transition-transform duration-500 z-0"></div>
+                        <div class="relative z-10">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-100 to-pink-50 border border-rose-100 flex items-center justify-center text-2xl mb-6 shadow-sm">
+                                🌱
+                            </div>
+                            <h3 class="font-bold text-xl mb-3 text-slate-800">Apresiasi Regenerasi</h3>
+                            <p class="text-slate-600 leading-relaxed">Apresiasi tinggi kepada pengurus saat ini yang usianya lebih muda karena masih mampu bertahan. Berjalan di tempat tak apa, asal tali silaturahmi terjaga.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="bg-white p-8 sm:p-10 rounded-[2rem] shadow-sm border border-slate-100">
+                <div class="mb-10 text-center">
+                    <span class="bg-slate-100 text-slate-600 font-bold px-4 py-1.5 rounded-full text-xs tracking-wider uppercase">Jejak Langkah</span>
+                    <h2 class="text-3xl font-bold text-slate-900 mt-4">Perjalanan & Legalitas</h2>
+                </div>
+                
+                <div class="timeline-container relative pl-8 max-w-3xl mx-auto space-y-10">
+                    
+                    <div class="relative">
+                        <div class="timeline-dot absolute -left-[27px] top-1 w-5 h-5 rounded-full bg-emerald-500 border-4 border-white"></div>
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 hover:border-emerald-200 transition-colors">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="bg-slate-800 text-white px-3 py-1 rounded-lg text-xs font-bold">Awal Mula</span>
+                            </div>
+                            <h4 class="font-bold text-lg text-slate-800">Pembentukan Awal</h4>
+                            <p class="text-slate-600 mt-2 leading-relaxed">Berawal dari perbincangan mukim Mang Cepi. Berdiri dengan 7 pesantren awal (Ketua: Mang Irfan Thorda 2). Kemudian meluas ke Cikalong bersama Wa Ahmad.</p>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <div class="timeline-dot absolute -left-[27px] top-1 w-5 h-5 rounded-full bg-emerald-500 border-4 border-white"></div>
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 hover:border-emerald-200 transition-colors">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="bg-slate-800 text-white px-3 py-1 rounded-lg text-xs font-bold">Tahun 2011</span>
+                            </div>
+                            <h4 class="font-bold text-lg text-slate-800">Pergerakan Masif</h4>
+                            <p class="text-slate-600 mt-2 leading-relaxed">Mang Irfan mulai menjabat ketua. Pergerakan dimulai dari Karangnunggal dengan tokoh penggerak seperti Mang Dede, Mang Hendra, Mang Bais, dan lainnya.</p>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <div class="timeline-dot absolute -left-[27px] top-1 w-5 h-5 rounded-full bg-emerald-500 border-4 border-white"></div>
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 hover:border-emerald-200 transition-colors">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="bg-slate-800 text-white px-3 py-1 rounded-lg text-xs font-bold">2017 - 2018</span>
+                            </div>
+                            <h4 class="font-bold text-lg text-slate-800">Transisi Kepemimpinan</h4>
+                            <p class="text-slate-600 mt-2 leading-relaxed">Mang Irfan mukim di luar kota. Estafet kepemimpinan dipegang Wa Ahmad, lalu ke Mang Nur. Mubes di Manjor (2018) menetapkan Mang Nurhidayat secara resmi.</p>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <div class="timeline-dot absolute -left-[27px] top-1 w-5 h-5 rounded-full bg-emerald-500 border-4 border-white animate-pulse"></div>
+                        <div class="bg-gradient-to-br from-emerald-500 to-teal-600 p-6 rounded-2xl shadow-lg text-white hover-lift">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="bg-white/20 backdrop-blur-sm text-white px-3 py-1 rounded-lg text-xs font-bold border border-white/30">2019 - Puncak Legalitas</span>
+                            </div>
+                            <h4 class="font-bold text-lg mt-1">Badan Hukum Kemenkumham</h4>
+                            <p class="text-emerald-50 mt-2 leading-relaxed opacity-90">Pencarian dana mandiri ke Bandung (terkumpul Rp 2.5 Juta) ditambah bantuan Pak Anwar (Rp 1.5 Juta). Legalitas resmi terbit dengan nama <strong>"Perkumpulan Santri Tasik Selatan"</strong>.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: NASIHAT -->
+        <section id="tab-nasihat" class="hidden space-y-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="bg-slate-200 text-slate-700 font-bold px-4 py-1.5 rounded-full text-xs tracking-wider uppercase mb-4 inline-block">Evaluasi</span>
+                <h2 class="text-3xl font-bold text-slate-900 mt-2 mb-4">Arahan Demisioner</h2>
+                <p class="text-slate-500 text-lg">Pesan, kritik membangun, dan saran langsung dari perwakilan demisioner setiap wilayah.</p>
+            </div>
+
+            <div class="space-y-5 max-w-4xl mx-auto">
+                <!-- Accordion 1 -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:border-slate-300 transition-colors">
+                    <button onclick="toggleAccordion('acc-1', 'icon-acc-1')" class="w-full px-6 py-5 flex items-center justify-between bg-white hover:bg-slate-50 transition-colors">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-xl">👤</div>
+                            <div class="text-left">
+                                <h3 class="font-bold text-slate-900 text-lg">Pak Dede</h3>
+                                <p class="text-sm text-slate-500">Perwakilan Demisioner Cikalong</p>
+                            </div>
+                        </div>
+                        <div id="icon-acc-1" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center transition-transform duration-300">
+                            ↓
+                        </div>
+                    </button>
+                    <div id="acc-1" class="accordion-content bg-slate-50/50">
+                        <div class="p-6 border-t border-slate-100 grid sm:grid-cols-2 gap-8">
+                            <div>
+                                <h4 class="flex items-center gap-2 font-bold text-slate-800 mb-3">
+                                    <span class="text-emerald-500">■</span> Motivasi & Evaluasi
+                                </h4>
+                                <ul class="space-y-3 text-slate-600">
+                                    <li class="flex items-start gap-2">
+                                        <span class="mt-1 text-slate-400">•</span>
+                                        <span>Mengingatkan pepatah penting: <em>"Mempertahankan lebih sulit daripada membangun dari awal."</em></span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <span class="mt-1 text-slate-400">•</span>
+                                        <span>Secara jujur melihat adanya penurunan semangat di kepengurusan saat ini.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="flex items-center gap-2 font-bold text-slate-800 mb-3">
+                                    <span class="text-emerald-500">■</span> Saran Konkret
+                                </h4>
+                                <ul class="space-y-3 text-slate-600">
+                                    <li class="flex items-start gap-2">
+                                        <span class="mt-1 text-slate-400">•</span>
+                                        <span>Pengurus jangan sungkan mendatangi demisioner jika ada kebuntuan.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <span class="mt-1 text-slate-400">•</span>
+                                        <span>Budayakan "kumpul bareng". Obrolan santai sambil ngopi terbukti melahirkan ide-ide besar.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accordion 2 -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:border-slate-300 transition-colors">
+                    <button onclick="toggleAccordion('acc-2', 'icon-acc-2')" class="w-full px-6 py-5 flex items-center justify-between bg-white hover:bg-slate-50 transition-colors">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-xl">👤</div>
+                            <div class="text-left">
+                                <h3 class="font-bold text-slate-900 text-lg">Pak Apip</h3>
+                                <p class="text-sm text-slate-500">Perwakilan Demisioner Cipatujah</p>
+                            </div>
+                        </div>
+                        <div id="icon-acc-2" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center transition-transform duration-300">
+                            ↓
+                        </div>
+                    </button>
+                    <div id="acc-2" class="accordion-content bg-slate-50/50">
+                        <div class="p-6 border-t border-slate-100 grid sm:grid-cols-2 gap-8">
+                            <div>
+                                <h4 class="flex items-center gap-2 font-bold text-slate-800 mb-3">
+                                    <span class="text-teal-500">■</span> Apresiasi Program
+                                </h4>
+                                <ul class="space-y-3 text-slate-600">
+                                    <li class="flex items-start gap-2">
+                                        <span class="mt-1 text-slate-400">•</span>
+                                        <span>Sangat mengapresiasi program HSN dan DALING (Dakwah Keliling) yang masih eksis. <strong>Lanjutkan!</strong></span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <span class="mt-1 text-slate-400">•</span>
+                                        <span>Lega karena dokumen legalitas fisik Kemenkumham sudah diterima dengan aman.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="flex items-center gap-2 font-bold text-slate-800 mb-3">
+                                    <span class="text-teal-500">■</span> Arahan Organisasi
+                                </h4>
+                                <ul class="space-y-3 text-slate-600">
+                                    <li class="flex items-start gap-2">
+                                        <span class="mt-1 text-slate-400">•</span>
+                                        <span>AD/ART jangan sekadar jadi tumpukan kertas; pelajari agar organisasi tidak melenceng.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <span class="mt-1 text-slate-400">•</span>
+                                        <span>Program regenerasi mutlak! <strong>PDK (Pelatihan Dasar Kepemimpinan)</strong> harus diadakan minimal 2 tahun sekali.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: RESOLUSI -->
+        <section id="tab-resolusi" class="hidden space-y-12">
+            <div class="mb-8 max-w-3xl">
+                <h2 class="text-3xl font-bold tracking-tight text-slate-900">Dinamika & Resolusi</h2>
+                <p class="text-slate-500 mt-3 text-lg leading-relaxed">Merangkum berbagai permasalahan krusial yang dihadapi pengurus saat ini beserta kesepakatan solusi yang diambil melalui musyawarah mufakat.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="hover-lift bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-6 border-b border-slate-100 flex-grow relative overflow-hidden">
+                        <div class="absolute -right-4 -top-4 w-16 h-16 bg-rose-50 rounded-full"></div>
+                        <span class="inline-block px-3 py-1 bg-rose-100 text-rose-700 text-xs font-bold rounded-full mb-4 relative z-10">Krisis Internal</span>
+                        <h3 class="font-bold text-xl text-slate-900 mb-2 relative z-10">SDM & Kepengurusan</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed relative z-10">PDK vakum 2 tahun karena krisis SDM dan menurunnya rasa juang. Sowan ke pesantren untuk rekrutmen belum membuahkan hasil.</p>
+                    </div>
+                    <div class="bg-slate-50 p-6 flex-grow">
+                        <div class="flex items-center gap-2 font-bold text-emerald-600 mb-3">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Solusi Disepakati
+                        </div>
+                        <ul class="text-sm text-slate-700 space-y-2">
+                            <li class="flex items-start gap-2"><span class="text-emerald-500">•</span> Fokus rekrutmen santri non-sekolah formal.</li>
+                            <li class="flex items-start gap-2"><span class="text-emerald-500">•</span> Korcam Karangnunggal & Cikalong harus jadi "Pionir Penggerak" agar korcam lain (Pancatengah, Cibalong) ikut bangkit.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="hover-lift bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-6 border-b border-slate-100 flex-grow relative overflow-hidden">
+                        <div class="absolute -right-4 -top-4 w-16 h-16 bg-amber-50 rounded-full"></div>
+                        <span class="inline-block px-3 py-1 bg-amber-100 text-amber-700 text-xs font-bold rounded-full mb-4 relative z-10">Koordinasi</span>
+                        <h3 class="font-bold text-xl text-slate-900 mb-2 relative z-10">Pasifnya Korcam</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed relative z-10">Dalam musyawarah atau pertemuan rutin, beberapa Koordinator Kecamatan sering pasif atau tidak hadir, menghambat laju program.</p>
+                    </div>
+                    <div class="bg-slate-50 p-6 flex-grow">
+                        <div class="flex items-center gap-2 font-bold text-emerald-600 mb-3">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Solusi Disepakati
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            <strong>Sistem Jemput Bola:</strong> Jika ada Korcam yang pasif, pengurus pusat tidak boleh diam; mereka harus mendatangi dan bersilaturahmi langsung ke wilayah tersebut.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="hover-lift bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-6 border-b border-slate-100 flex-grow relative overflow-hidden">
+                        <div class="absolute -right-4 -top-4 w-16 h-16 bg-blue-50 rounded-full"></div>
+                        <span class="inline-block px-3 py-1 bg-blue-100 text-blue-700 text-xs font-bold rounded-full mb-4 relative z-10">Eksekusi Program</span>
+                        <h3 class="font-bold text-xl text-slate-900 mb-2 relative z-10">Kendala Teknis PDK</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed relative z-10">Pelaksanaan Pelatihan Dasar Kepemimpinan selalu terbentur masalah waktu (bentrok jadwal) dan ketersediaan dana operasional.</p>
+                    </div>
+                    <div class="bg-slate-50 p-6 flex-grow">
+                        <div class="flex items-center gap-2 font-bold text-emerald-600 mb-3">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Solusi Disepakati
+                        </div>
+                        <ul class="text-sm text-slate-700 space-y-2">
+                            <li class="flex items-start gap-2"><span class="text-emerald-500">•</span> <strong>Dana:</strong> Demisioner bersedia turun tangan mencarikan sokongan dana.</li>
+                            <li class="flex items-start gap-2"><span class="text-emerald-500">•</span> <strong>Konsep:</strong> Jika versi alam liar (outdoor) sulit, ubah format menjadi <em>indoor</em> (seperti LDKS), yang penting esensi materi tersampaikan.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Special Note Banner -->
+            <div class="mt-8 bg-slate-900 text-white p-8 sm:p-10 rounded-3xl relative overflow-hidden shadow-xl">
+                <!-- Abstract geometry -->
+                <div class="absolute right-0 top-0 w-64 h-64 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full mix-blend-screen filter blur-[60px] opacity-40"></div>
+                
+                <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center gap-8 justify-between">
+                    <div class="max-w-xl">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="bg-white/10 text-emerald-300 border border-emerald-500/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest">Catatan Strategis</span>
+                        </div>
+                        <h3 class="text-2xl sm:text-3xl font-bold mb-3">Rebranding Acara HSN</h3>
+                        <p class="text-slate-300 leading-relaxed">
+                            Berdasarkan usulan Pak Dede, pelaksanaan Hari Santri Nasional di wilayah Cikalong direbranding menjadi <strong>Milad INSSAP</strong>. Ini adalah langkah taktis untuk mengamankan eksistensi INSSAP dari organisasi eksternal yang ingin menumpang acara.
+                        </p>
+                    </div>
+                    <div class="hidden md:flex flex-shrink-0 w-24 h-24 bg-white/5 rounded-2xl border border-white/10 items-center justify-center text-5xl backdrop-blur-sm shadow-inner">
+                        🎯
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="mt-16 py-8 border-t border-slate-200 text-center text-slate-500 text-sm">
+        <p class="flex items-center justify-center gap-2">
+            <span>Dirancang dengan</span> <span class="text-rose-500">♥</span> <span>Aplikasi Eksplorasi Notulensi INSSAP</span>
+        </p>
+    </footer>
+
+    <script>
+        // Tab Navigation Logic with Modern Animations
+        function switchTab(tabId) {
+            // Hide all tabs & remove animation class
+            const sections = ['tab-pondasi', 'tab-nasihat', 'tab-resolusi'];
+            sections.forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.add('hidden');
+                el.classList.remove('animate-fade-in-up');
+            });
+            
+            // Reset buttons
+            const buttons = ['btn-pondasi', 'btn-nasihat', 'btn-resolusi'];
+            buttons.forEach(id => {
+                const btn = document.getElementById(id);
+                btn.classList.remove('bg-slate-800', 'text-white', 'shadow-md');
+                btn.classList.add('text-slate-500', 'hover:bg-slate-100');
+            });
+
+            // Show and animate selected tab
+            const selectedTab = document.getElementById('tab-' + tabId);
+            selectedTab.classList.remove('hidden');
+            // small delay to restart animation
+            setTimeout(() => {
+                selectedTab.classList.add('animate-fade-in-up');
+            }, 10);
+            
+            // Style active button
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.remove('text-slate-500', 'hover:bg-slate-100');
+            activeBtn.classList.add('bg-slate-800', 'text-white', 'shadow-md');
+        }
+
+        // Smooth Accordion Logic
+        function toggleAccordion(contentId, iconId) {
+            const content = document.getElementById(contentId);
+            const icon = document.getElementById(iconId);
+            
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                content.classList.add('open');
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+    </script>
+</body>
+</html>
